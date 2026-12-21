@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>학교 비품 부족 알림</title>
+  <style>
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 90vh;
+    }
+    .card {
+      background: white;
+      width: 100%;
+      max-width: 400px;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+    h1 {
+      font-size: 22px;
+      margin: 0 0 8px 0;
+      color: #1f2937;
+    }
+    .place-badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: bold;
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      font-size: 15px;
+    }
+    p {
+      color: #6b7280;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      margin-bottom: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      color: white;
+      background-color: #2563eb;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .btn:active {
+      background-color: #1d4ed8;
+    }
+    .btn.secondary {
+      background-color: #059669;
+    }
+    .btn.warning {
+      background-color: #d97706;
+    }
+    #status {
+      margin-top: 16px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #059669;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>비품 부족 알림</h1>
+    <div class="place-badge" id="placeName">위치 확인 중...</div>
+    <p>부족한 물건을 눌러 주시면<br />담당자에게 바로 기록됩니다.</p>
+
+    <button class="btn" onclick="reportItem('휴지 없음')">🧻 휴지 없음</button>
+    <button class="btn secondary" onclick="reportItem('비누 부족')">🧼 비누 부족</button>
+    <button class="btn warning" onclick="reportItem('물티슈/기타 부족')">📦 물티슈·기타 부족</button>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    // URL에서 ?place=... 값을 읽어와 장소 이름을 표시합니다.
+    const params = new URLSearchParams(window.location.search);
+    const place = params.get('place') || '우리 반 교실';
+    document.getElementById('placeName').textContent = '📍 ' + place;
+
+    // 3단계에서 구글 스프레드시트 웹앱 URL을 여기에 넣을 예정입니다.
+    const SHEET_URL = '';
+
+    function reportItem(item) {
+      const statusEl = document.getElementById('status');
+      const now = new Date().toLocaleString('ko-KR');
+
+      if (!SHEET_URL) {
+        statusEl.style.color = '#2563eb';
+        statusEl.textContent = `[테스트 성공] ${place} / ${item} (${now})`;
+        return;
+      }
+
+      statusEl.style.color = '#6b7280';
+      statusEl.textContent = '기록 전송 중...';
+
+      fetch(SHEET_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ place, item, time: now })
+      })
+      .then(() => {
+        statusEl.style.color = '#059669';
+        statusEl.textContent = `✅ 신고 완료! (${item})`;
+      })
+      .catch(() => {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = '전송에 실패했습니다. 다시 눌러 주세요.';
+      });
+    }
+  </script>
+</body>
+</html>
