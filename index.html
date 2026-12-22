@@ -11,11 +11,11 @@
     h1 { font-size: 20px; margin: 0 0 8px; }
     p.desc { font-size: 13px; color: #666; margin: 0 0 20px; }
     label { display: block; font-size: 14px; font-weight: 600; margin: 16px 0 6px; }
-    select, input[type="text"], textarea {
+    select, input[type="text"] {
       width: 100%; padding: 11px 12px; border: 1px solid #d0d7de; border-radius: 10px;
-      font-size: 14px; outline: none; transition: border-color 0.2s;
+      font-size: 14px; outline: none;
     }
-    select:focus, input[type="text"]:focus, textarea:focus { border-color: #2563eb; }
+    select:focus, input[type="text"]:focus { border-color: #2563eb; }
     .hidden { display: none; }
     button.submit-btn {
       width: 100%; margin-top: 20px; padding: 13px; background: #2563eb; color: #fff;
@@ -35,9 +35,7 @@
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .badge { background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    .del-btn {
-      background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 12px;
-    }
+    .del-btn { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 12px; }
     .del-btn:hover { color: #ef4444; }
   </style>
 </head>
@@ -47,7 +45,6 @@
     <p class="desc">장소와 부족한 물건을 선택하세요. 목록에 없으면 <b>기타</b>를 골라 직접 입력할 수 있습니다.</p>
 
     <form id="supplyForm">
-      <!-- 장소 선택 -->
       <label for="placeSelect">장소</label>
       <select id="placeSelect" required>
         <option value="교실">교실</option>
@@ -59,7 +56,6 @@
       </select>
       <input type="text" id="placeOther" class="hidden" placeholder="예: 3층 남자화장실, 복도, 시청각실 등" style="margin-top:8px;" />
 
-      <!-- 물건 선택 -->
       <label for="itemSelect">부족한 물건</label>
       <select id="itemSelect" required>
         <option value="화장지">화장지</option>
@@ -71,7 +67,6 @@
       </select>
       <input type="text" id="itemOther" class="hidden" placeholder="예: 지우개, A4용지, 리모컨 건전지 등" style="margin-top:8px;" />
 
-      <!-- 메모 -->
       <label for="memo">추가 메모 (선택)</label>
       <input type="text" id="memo" placeholder="예: 거의 다 떨어졌어요" />
 
@@ -98,7 +93,6 @@
 
     let records = [];
 
-    // 장소 '기타' 선택 시 입력칸 보이기
     placeSelect.addEventListener('change', () => {
       if (placeSelect.value === '기타') {
         placeOther.classList.remove('hidden');
@@ -109,7 +103,6 @@
       }
     });
 
-    // 물건 '기타' 선택 시 입력칸 보이기
     itemSelect.addEventListener('change', () => {
       if (itemSelect.value === '기타') {
         itemOther.classList.remove('hidden');
@@ -147,7 +140,6 @@
       renderRecords();
     };
 
-    // 전송 버튼 클릭 시 실행
     form.addEventListener('submit', (e) => {
       e.preventDefault();
 
@@ -170,7 +162,6 @@
       renderRecords();
       showMessage(`전송 완료! [${place}] - ${item}`);
 
-      // 입력칸 초기화
       form.reset();
       placeOther.classList.add('hidden');
       itemOther.classList.add('hidden');
